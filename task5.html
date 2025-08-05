@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Contact Book</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: skyblue;
+      padding: 20px;
+      max-width: 500px;
+      margin: auto;
+    }
+
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+    }
+
+    .form-container {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 15px;
+    }
+
+    button {
+      padding: 10px;
+      width: 100%;
+      font-size: 16px;
+      border: none;
+      border-radius: 5px;
+      background-color: #007bff;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+
+    .contact-list {
+      background: #fff;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 0 6px rgba(0,0,0,0.05);
+    }
+
+    .contact-item {
+      padding: 10px;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .contact-item:last-child {
+      border-bottom: none;
+    }
+
+    .contact-header {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .delete-btn {
+      background-color: #dc3545;
+      color: white;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .delete-btn:hover {
+      background-color: #c82333;
+    }
+
+    #searchInput {
+      margin-top: 10px;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>📇 Contact Book</h1>
+
+  <div class="form-container">
+    <input type="text" id="name" placeholder="Name" />
+    <input type="text" id="phone" placeholder="Phone Number" />
+    <input type="email" id="email" placeholder="Email" />
+    <button onclick="addContact()">Add Contact</button>
+  </div>
+
+  <input type="text" id="searchInput" placeholder="Search by name..." onkeyup="renderContacts()" />
+
+  <div id="contactList" class="contact-list"></div>
+
+  <script>
+    let contacts = JSON.parse(localStorage.getItem("contacts") || "[]");
+
+    function saveContacts() {
+      localStorage.setItem("contacts", JSON.stringify(contacts));
+    }
+
+    function addContact() {
+      const name = document.getElementById("name").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const email = document.getElementById("email").value.trim();
+
+      if (!name || !phone || !email) {
+        alert("Please fill in all fields.");
+        return;
+      }
+
+     
+      const exists = contacts.some(c => c.name === name && c.phone === phone);
+      if (exists) {
+        alert("This contact already exists.");
+        return;
+      }
+
+      contacts.push({ name, phone, email });
+      saveContacts();
+      clearForm();
+      renderContacts();
+    }
+
+    function deleteContact(index) {
+      if (confirm("Are you sure you want to delete this contact?")) {
+        contacts.splice(index, 1);
+        saveContacts();
+        renderContacts();
+      }
+    }
+
+    function renderContacts() {
+      const list = document.getElementById("contactList");
+      const searchTerm = document.getElementById("searchInput").value.trim().toLowerCase();
+      list.innerHTML = "";
+
+      const filtered = contacts.filter(contact =>
+        contact.name.toLowerCase().includes(searchTerm)
+      );
+
+      if (filtered.length === 0) {
+        list.innerHTML = "<p>No contacts found.</p>";
+        return;
+      }
+
+      filtered.forEach((contact, index) => {
+        const div = document.createElement("div");
+        div.className = "contact-item";
+        div.innerHTML = `
+          <div class="contact-header">
+            <strong>${contact.name}</strong>
+            <button class="delete-btn" onclick="deleteContact(${index})">Delete</button>
+          </div>
+          📞 ${contact.phone}<br>
+          ✉️ ${contact.email}
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function clearForm() {
+      document.getElementById("name").value = "";
+      document.getElementById("phone").value = "";
+      document.getElementById("email").value = "";
+    }
+
+    renderContacts();
+  </script>
+
+</body>
+</html>
